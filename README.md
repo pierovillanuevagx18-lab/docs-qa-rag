@@ -59,8 +59,11 @@ python evaluate.py
 - **`pytest`** checks the behavior with a simple test embedder: sources, thresholds, uploads and invented citations.
 - **`evaluate.py`** checks the search with the real model. It has ten questions in two languages, three of them with no answer in the documents. It runs on every push, and one wrong case fails the build.
 
+The first threshold was a guess, 0.35, and the evaluation rejected it: two valid questions scored 0.22 and 0.27. Unrelated ones never passed 0.10, so it is now 0.15.
+
 ## Limits
 
+- **The threshold only stops unrelated questions.** A question on the right topic without an answer still reaches the writer. Claude is told to return nothing in that case, but without an API key you will see the closest passage.
 - **Ten questions are a smoke test,** not a benchmark. Before trusting it with your documents, add your own cases to `evaluate.py`.
 - **A cited source can still be misread.** The code checks that the source exists, not that the statement follows from it. That is why the panel shows the full passage.
 - **Scanned PDFs are rejected,** because there is no OCR.
