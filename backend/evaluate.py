@@ -35,14 +35,24 @@ def main() -> int:
             [vector] = embedder.embed([question])
             passages = store.search(connection, question, vector, settings.top_k)
             best = max(p.similarity for p in passages)
+            place = next(
+                (
+                    n
+                    for n, p in enumerate(passages, 1)
+                    if expected and expected in p.content
+                ),
+                None,
+            )
             if expected is None:
                 ok = best < settings.min_similarity
             else:
-                ok = best >= settings.min_similarity and any(
-                    expected in p.content for p in passages[:3]
+                ok = (
+                    best >= settings.min_similarity and place is not None and place <= 3
                 )
             failures += not ok
-            print(f"{'ok  ' if ok else 'FAIL'} {best:.2f} {question}")
+            print(
+                f"{'ok  ' if ok else 'FAIL'} {best:.2f} place={place or '-'} {question}"
+            )
     print(f"\n{len(CASES) - failures} of {len(CASES)} correct")
     return failures
 

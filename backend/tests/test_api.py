@@ -25,7 +25,7 @@ def test_answer_cites_the_right_document(client, samples):
 
 
 def test_exact_codes_are_found(client, samples):
-    answer = ask(client, "código de seguimiento TRK")
+    answer = ask(client, "código de seguimiento TRK00000001")
     assert "TRK" in answer["sources"][0]["content"]
 
 

@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 
 import psycopg
@@ -37,7 +38,7 @@ WITH by_meaning AS (
   FROM chunks ORDER BY embedding <=> %(vector)s LIMIT 20
 ), words AS (
   -- Any word may match. The rank puts passages with more matches first.
-  SELECT replace(plainto_tsquery('simple', %(question)s)::text, '&', '|')::tsquery AS q
+  SELECT replace(plainto_tsquery('simple', %(words)s)::text, '&', '|')::tsquery AS q
 ), by_words AS (
   SELECT id, row_number() OVER (ORDER BY ts_rank_cd(search, q) DESC, id) AS place
   FROM chunks, words WHERE search @@ q
@@ -53,6 +54,12 @@ ORDER BY COALESCE(1.0 / (60 + m.place), 0) + COALESCE(1.0 / (60 + w.place), 0) D
   c.id
 LIMIT %(limit)s
 """
+
+
+def keywords(question: str) -> str:
+    """Keeps long words and codes. "What do I do?" would match almost any passage."""
+    words = re.findall(r"\w+", question)
+    return " ".join(w for w in words if len(w) > 4 or any(c.isdigit() for c in w))
 
 
 @dataclass(frozen=True)
@@ -103,6 +110,7 @@ def search(
     connection: psycopg.Connection, question: str, vector: list[float], limit: int
 ) -> list[Passage]:
     rows = connection.execute(
-        SEARCH, {"question": question, "vector": Vector(vector), "limit": limit}
+        SEARCH,
+        {"words": keywords(question), "vector": Vector(vector), "limit": limit},
     )
     return [Passage(*row) for row in rows]

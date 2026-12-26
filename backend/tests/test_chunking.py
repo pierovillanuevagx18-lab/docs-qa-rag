@@ -1,4 +1,5 @@
 from app.chunking import split
+from app.store import keywords
 
 
 def test_each_chunk_keeps_its_heading():
@@ -22,3 +23,7 @@ def test_a_wall_of_text_is_cut_too():
 
 def test_blank_text_has_no_chunks():
     assert split(" \n\n \n") == []
+
+
+def test_word_search_ignores_filler_and_keeps_codes():
+    assert keywords("What do I do with my order A7?") == "order A7"
