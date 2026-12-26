@@ -1,0 +1,9 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+psycopg[binary]==3.3.11
+pgvector==0.5.1
+pydantic-settings==2.16.4
+python-multipart==0.0.37
+pypdf==7.4.2
+anthropic==2.25.0
+fastembed==0.10.0
